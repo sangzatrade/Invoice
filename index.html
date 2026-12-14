@@ -54,7 +54,16 @@ input:hover, textarea:hover, input:focus, textarea:focus { border-color:#aaa; ba
 .party-row input { width:100%; }
 hr { border:0; border-top:1px solid #777; margin:24px 0 16px; }
 .bill-title { margin-bottom:8px; }
-.bill-grid { display:grid; grid-template-columns:130px minmax(0,1fr); gap:3px 8px; line-height:1.4; }
+.bill-grid {
+    display:grid;
+    grid-template-columns:145px minmax(0,1fr);
+    gap:3px 8px;
+    line-height:1.4;
+}
+
+.bill-grid > span {
+    white-space:nowrap;
+}
 .bill-grid input { width:100%; }
 table { border-collapse:collapse; width:100%; margin-top:55px; table-layout:fixed; }
 th, td { border:1px solid #444; padding:5px 6px; text-align:left; overflow-wrap:anywhere; }
