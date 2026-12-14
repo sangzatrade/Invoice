@@ -16,7 +16,18 @@ button.danger { background:#a83232; }
 .hint { color:#555; font-size:13px; }
 .sheet { background:white; width:100%; max-width:850px; min-height:1100px; margin:auto; padding:76px 78px; box-shadow:0 2px 18px #0001; }
 .top { display:flex; justify-content:flex-end; margin-bottom:48px; }
-.invoice-meta { width:100%; text-align:right; line-height:1.5; }
+.invoice-meta {
+    width:100%;
+    text-align:right;
+    line-height:1.5;
+}
+
+.invoice-meta > div {
+    display:flex;
+    justify-content:flex-end;
+    align-items:center;
+    gap:6px;
+}
 .invoice-meta .title { font-size:21px; font-weight:bold; }
 .invoice-meta .meta-row {
     display:grid;
