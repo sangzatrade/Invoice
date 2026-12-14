@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tax Invoice Creator</title>
+<style>
+:root { --gold:#ffbf16; --line:#555; --muted:#666; }
+* { box-sizing:border-box; }
+body { margin:0; padding:24px; background:#f1f2f4; color:#171717; font:15px Arial,Helvetica,sans-serif; }
+.app { max-width:1050px; margin:auto; }
+.toolbar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin:0 0 18px; }
+button { border:0; border-radius:6px; padding:11px 16px; background:#222; color:white; cursor:pointer; font-weight:600; }
+button.secondary { background:#e2e5e9; color:#222; }
+button.danger { background:#a83232; }
+.hint { color:#555; font-size:13px; }
+.sheet { background:white; width:100%; max-width:850px; min-height:1100px; margin:auto; padding:76px 78px; box-shadow:0 2px 18px #0001; }
+.top { display:flex; justify-content:flex-end; margin-bottom:48px; }
+.invoice-meta { width:261px; text-align:right; line-height:1.5; }
+.invoice-meta .title { font-size:21px; font-weight:bold; }
+.invoice-meta .meta-row {
+    display:grid;
+    grid-template-columns:85px 170px;
+    column-gap:6px;
+    align-items:center;
+}
+.invoice-meta .meta-row span {
+    text-align:right;
+    white-space:nowrap;
+}
+.invoice-meta .meta-row .meta-input {
+    width:170px;
+    text-align:left;
+}
+input, textarea { font:inherit; color:inherit; border:1px solid transparent; border-radius:3px; padding:3px 5px; background:transparent; min-width:0; }
+input:hover, textarea:hover, input:focus, textarea:focus { border-color:#aaa; background:#fffdf3; outline:none; }
+.meta-input { text-align:right; width:170px; }
+/* Keep the invoice number close to its label. */
+.invoice-meta .title .meta-input { width:58px; }
+/* Keep the browser's calendar picker visible while editing on screen. */
+.party { line-height:1.55; margin-bottom:24px; }
+.party-row { display:grid; grid-template-columns:80px minmax(0,1fr); gap:6px; align-items:center; }
+.party-row input { width:100%; }
+hr { border:0; border-top:1px solid #777; margin:24px 0 16px; }
+.bill-title { margin-bottom:8px; }
+.bill-grid { display:grid; grid-template-columns:130px minmax(0,1fr); gap:3px 8px; line-height:1.4; }
+.bill-grid input { width:100%; }
+table { border-collapse:collapse; width:100%; margin-top:55px; table-layout:fixed; }
+th, td { border:1px solid #444; padding:5px 6px; text-align:left; overflow-wrap:anywhere; }
+th { background:var(--gold); font-weight:normal; }
+td input { width:100%; padding:2px 0; }
+.num { text-align:right; }
+.item-desc { width:42%; }
+.totals-label { text-align:left; }
+.totals-value { text-align:right; white-space:nowrap; }
+.total-row td { font-weight:bold; }
+.small-note { font-size:13px; color:#555; }
+.payment { margin-top:55px; line-height:1.5; }
+.payment strong { text-decoration:underline; }
+.payment-row { display:grid; grid-template-columns:115px minmax(0,1fr); gap:5px; }
+.payment-row input { width:100%; }
+.add-row { margin-top:10px; }
+.footer-note { margin-top:12px; color:#666; font-size:12px; }
+@media(max-width:700px) {
+ body { padding:8px; }
+ .sheet { padding:28px 18px; min-height:0; }
+ .top { margin-bottom:35px; }
+ table { margin-top:45px; font-size:13px; }
+ th,td { padding:4px; }
+ .party-row { grid-template-columns:68px minmax(0,1fr); }
+ .bill-grid { grid-template-columns:110px minmax(0,1fr); }
+ .payment { margin-top:45px; }
+}
+@page { size:A4 portrait; margin:0; }
+@media print {
+ html, body { width:210mm; height:297mm; margin:0 !important; padding:0 !important; background:#fff !important; }
+ body { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+ .app { width:210mm; max-width:none; margin:0; }
+ .toolbar, .hint, .add-row, .footer-note, .screen-only { display:none !important; }
+ .sheet {
+   display:block; width:210mm; max-width:none; min-height:297mm; height:297mm;
+   margin:0; padding:14mm 15mm; box-shadow:none; overflow:hidden;
+   break-after:page; page-break-after:always;
+ }
+ input, textarea { border:0 !important; border-color:transparent !important; background:transparent !important; padding:0 !important; appearance:none; -webkit-appearance:none; }
+ input { color:#171717 !important; }
+ /* Keep helper text visible while editing, but never print an empty placeholder. */
+ input::placeholder, textarea::placeholder { color:transparent !important; opacity:0 !important; }
+ /* Hide the calendar picker icon only on the printed/PDF invoice. */
+ input[type="date"]::-webkit-calendar-picker-indicator { display:none !important; -webkit-appearance:none; }
+ input[type="date"]::-webkit-inner-spin-button { display:none !important; }
+ input[type="date"] { appearance:none; -webkit-appearance:none; }
+ .top { margin-bottom:34px; }
+ .invoice-meta { line-height:1.35; }
+ .party { margin-bottom:16px; line-height:1.4; }
+ hr { margin:16px 0 12px; }
+ .bill-grid { line-height:1.25; gap:2px 8px; }
+ table { margin-top:32px; font-size:13px; }
+ th, td { padding:4px 5px; }
+ .payment { margin-top:35px; line-height:1.35; }
+ .payment-row { grid-template-columns:105px minmax(0,1fr); }
+ tr, .payment { break-inside:avoid; page-break-inside:avoid; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="toolbar">
+    <button onclick="window.print()">Save / Print PDF</button>
+    <button class="secondary" onclick="saveInvoice()">Save invoice</button>
+    <button class="secondary" onclick="newInvoice()">New invoice</button>
+    <button class="secondary" onclick="showHistory()">Invoice history</button>
+    <button class="secondary" onclick="downloadBackup()">Export backup</button>
+    <span class="hint">Works offline in your browser. Use “Save / Print PDF”, then choose “Save as PDF”.</span>
+  </div>
+  <section class="sheet" id="invoice">
+    <div class="top">
+      <div class="invoice-meta">
+        <div class="title">Tax Invoice No: <input class="meta-input" id="invoiceNo" value="001" aria-label="Invoice number"></div>
+        <div class="meta-row"><span>Pay Period:</span><input class="meta-input" id="period" value="07/10/2026 - 31/10/2026"></div>
+        <div class="meta-row"><span>Date:</span><input class="meta-input" id="invoiceDate" type="date"></div>
+        <div class="meta-row"><span>Due Date:</span><input class="meta-input" id="dueDate" type="date"></div>
+      </div>
+    </div>
+
+    <div class="party">
+      <div class="party-row"><span>Name:</span><input id="yourName" value="sadeed"></div>
+      <div class="party-row"><span>ABN:</span><input id="yourAbn" value="83"></div>
+      <div class="party-row"><span>Email:</span><input id="yourEmail" value="@gmail.com"></div>
+      <div class="party-row"><span>Ph:</span><input id="yourPhone" value="+431"></div>
+      <div class="party-row"><span>Address:</span><input id="yourAddress" value="3  Holt ACT 2615"></div>
+    </div>
+
+    <hr>
+    <div class="bill-title">Bill To</div>
+    <div class="bill-grid">
+      <span>Company Name:</span><input id="clientName" value="Guang Constructions Pty Ltd">
+      <span>ABN:</span><input id="clientAbn" value="14 655 506 504">
+      <span>Email:</span><input id="clientEmail" value="Guangconstructions@outlook.com">
+      <span>Address:</span><input id="clientAddress" value="ACT 2617">
+    </div>
+
+    <table>
+      <thead><tr><th class="item-desc">Description</th><th>Hours</th><th>Per Hour</th><th>Amount</th></tr></thead>
+      <tbody id="items"></tbody>
+      <tbody>
+        <tr><td colspan="2"></td><td class="totals-label">Subtotal</td><td class="totals-value" id="subtotal">$0.00</td></tr>
+        <tr><td colspan="2"></td><td class="totals-label">GST ( <input id="gstRate" type="number" min="0" max="100" step="0.1" value="10" style="width:38px"> %)</td><td class="totals-value" id="gst">$0.00</td></tr>
+        <tr><td colspan="2"></td><td class="totals-label">Total (incl. GST)</td><td class="totals-value" id="total">$0.00</td></tr>
+        <tr class="total-row"><td colspan="2"></td><td class="totals-label">Balance due</td><td class="totals-value" id="balance">$0.00</td></tr>
+      </tbody>
+    </table>
+    <div class="add-row screen-only"><button class="secondary" onclick="addItem()">+ Add work row</button> <button class="secondary" onclick="addNoteRow()">+ Add note row</button></div>
+
+    <div class="payment">
+      <strong>Payment To:</strong>
+      <div class="payment-row"><span>Account Name:</span><input id="bankName" value="Sadeed"></div>
+      <div class="payment-row"><span>Bank Name:</span><input id="bank" value=""></div>
+      <div class="payment-row"><span>BSB:</span><input id="bsb" value="08"></div>
+      <div class="payment-row"><span>Acc. No.:</span><input id="account" value="77"></div>
+    </div>
+    <div class="footer-note">Check all invoice details and tax settings before issuing. Invoice data is stored in this browser on this device.</div>
+  </section>
+</div>
+
+<script>
+const money = n => new Intl.NumberFormat('en-AU',{style:'currency',currency:'AUD'}).format(Number(n)||0);
+function addItem(desc='', hours='', rate='') {
+  const tr=document.createElement('tr');
+  tr.className='work-row';
+  tr.innerHTML=`<td><input class="desc" placeholder="Work description"></td>
+    <td><input class="hours" type="number" min="0" step="0.01" placeholder="0"></td>
+    <td><input class="rate" type="number" min="0" step="0.01" placeholder="0"></td>
+    <td class="amount num">$0.00 <button class="screen-only secondary remove" style="padding:2px 5px;margin-left:4px" title="Remove row">×</button></td>`;
+  tr.querySelector('.desc').value=desc;
+  tr.querySelector('.hours').value=hours;
+  tr.querySelector('.rate').value=rate;
+  tr.querySelectorAll('input').forEach(el=>el.addEventListener('input',calculate));
+  tr.querySelector('.remove').addEventListener('click',()=>{tr.remove();calculate();});
+  document.getElementById('items').appendChild(tr);
+  calculate();
+}
+function addNoteRow() {
+ const tr=document.createElement('tr');
+ tr.innerHTML='<td colspan="2"><input placeholder="e.g. 21 days × 7.5 hrs" style="width:100%"></td><td></td><td></td>';
+ document.getElementById('items').appendChild(tr);
+}
+function calculate(){
+ let subtotal=0;
+ document.querySelectorAll('.work-row').forEach(tr=>{
+   const h=Number(tr.querySelector('.hours').value)||0;
+   const r=Number(tr.querySelector('.rate').value)||0;
+   const amount=h*r; subtotal+=amount;
+   tr.querySelector('.amount').childNodes[0].textContent=money(amount)+' ';
+ });
+ const gst=subtotal*(Number(document.getElementById('gstRate').value)||0)/100;
+ document.getElementById('subtotal').textContent=money(subtotal);
+ document.getElementById('gst').textContent=money(gst);
+ document.getElementById('total').textContent=money(subtotal+gst);
+ document.getElementById('balance').textContent=money(subtotal+gst);
+}
+function allData(){
+ const data={};
+ document.querySelectorAll('#invoice input').forEach((el,i)=>{data['f'+i]={id:el.id,value:el.value};});
+ data.rows=[...document.querySelectorAll('#items tr')].map(tr=>[...tr.querySelectorAll('input')].map(x=>({value:x.value,placeholder:x.placeholder,type:x.type})));
+ return data;
+}
+function restore(data){
+ if(!data)return;
+ Object.values(data).forEach(x=>{if(x && x.id){const el=document.getElementById(x.id);if(el)el.value=x.value;}});
+ document.getElementById('items').innerHTML='';
+ (data.rows||[]).forEach(row=>{
+   if(row.length===3 && row[0].placeholder==='Work description') addItem(row[0].value,row[1].value,row[2].value);
+   else if(row.length) {const tr=document.createElement('tr');tr.innerHTML='<td><input style="width:100%"></td><td></td><td></td><td></td>';tr.querySelector('input').value=row[0].value||'';document.getElementById('items').appendChild(tr);}
+ });
+ calculate();
+}
+function saveInvoice(){
+ const d=allData(); const key='invoice_'+(document.getElementById('invoiceNo').value||'draft');
+ localStorage.setItem(key,JSON.stringify(d));
+ localStorage.setItem('invoice_latest',JSON.stringify(d));
+ alert('Invoice saved in this browser.');
+}
+function showHistory(){
+ const keys=Object.keys(localStorage).filter(k=>k.startsWith('invoice_') && k!=='invoice_latest');
+ if(!keys.length){alert('No saved invoices yet.');return;}
+ const choice=prompt('Saved invoices:\\n'+keys.join('\\n')+'\\n\\nEnter the exact invoice name to open:');
+ if(choice && localStorage.getItem(choice)){restore(JSON.parse(localStorage.getItem(choice)));}
+}
+function newInvoice(){
+ if(!confirm('Start a new invoice? Save this invoice first if you need it later.'))return;
+ const current=Number(document.getElementById('invoiceNo').value)||0;
+ document.getElementById('invoiceNo').value=String(current+1).padStart(3,'0');
+ document.getElementById('period').value='';
+ document.getElementById('invoiceDate').value=new Date().toISOString().slice(0,10);
+ document.getElementById('dueDate').value='';
+ document.getElementById('items').innerHTML='';
+ addItem();
+}
+function downloadBackup(){
+ const blob=new Blob([JSON.stringify(allData(),null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='invoice-backup.json';a.click();URL.revokeObjectURL(a.href);
+}
+document.getElementById('gstRate').addEventListener('input',calculate);
+document.querySelectorAll('#invoice input').forEach(el=>{if(el.id!=='gstRate')el.addEventListener('input',()=>{});});
+document.getElementById('invoiceDate').value=new Date().toISOString().slice(0,10);
+addItem('Tiling Work','157.5','28');
+addNoteRow();
+calculate();
+</script>
+</body>
+</html>
