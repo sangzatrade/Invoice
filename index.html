@@ -16,7 +16,32 @@ button.danger { background:#a83232; }
 .hint { color:#555; font-size:13px; }
 .sheet { background:white; width:100%; max-width:850px; min-height:1100px; margin:auto; padding:76px 78px; box-shadow:0 2px 18px #0001; }
 .top { display:flex; justify-content:flex-end; margin-bottom:48px; }
-.invoice-meta { text-align:right; line-height:1.5; }
+.invoice-meta {
+    width:270px;
+    margin-left:auto;
+    text-align:left;
+    line-height:1.6;
+}
+
+.invoice-meta > div {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+}
+
+.invoice-meta .title {
+    font-size:21px;
+    font-weight:bold;
+}
+
+.invoice-meta input {
+    text-align:right;
+}
+
+.invoice-meta .title .meta-input {
+    width:58px;
+}
 .invoice-meta .title { font-size:21px; font-weight:bold; }
 input, textarea { font:inherit; color:inherit; border:1px solid transparent; border-radius:3px; padding:3px 5px; background:transparent; min-width:0; }
 input:hover, textarea:hover, input:focus, textarea:focus { border-color:#aaa; background:#fffdf3; outline:none; }
