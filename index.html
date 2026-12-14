@@ -70,35 +70,41 @@ button.danger {
 .invoice-meta {
     width:330px;
     display:grid;
-    grid-template-columns:105px minmax(0,1fr);
-    column-gap:8px;
-    row-gap:5px;
+    grid-template-columns:85px minmax(0,1fr);
+    column-gap:3px;
+    row-gap:3px;
     align-items:center;
     text-align:right;
     line-height:1.35;
 }
+
 .invoice-meta .title {
     grid-column:1 / -1;
     display:flex;
     justify-content:flex-end;
     align-items:center;
-    gap:8px;
+    gap:5px;
     font-size:19px;
     font-weight:bold;
     white-space:nowrap;
 }
+
 .invoice-meta .meta-row {
     display:contents;
 }
+
 .invoice-meta .meta-row span {
     text-align:right;
     white-space:nowrap;
 }
+
 .invoice-meta input {
     width:100%;
     text-align:right;
     padding:2px 0;
+    margin:0;
 }
+
 .invoice-meta .title input {
     width:65px;
     font-size:19px;
