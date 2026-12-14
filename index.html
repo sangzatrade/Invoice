@@ -64,10 +64,18 @@ td input { width:100%; padding:2px 0; }
  .app { width:210mm; max-width:none; margin:0; }
  .toolbar, .hint, .add-row, .footer-note, .screen-only { display:none !important; }
  .sheet {
-   display:block; width:210mm; max-width:none; min-height:297mm; height:297mm;
-   margin:0; padding:14mm 15mm; box-shadow:none; overflow:hidden;
-   break-after:page; page-break-after:always;
- }
+    display:block;
+    width:210mm;
+    max-width:none;
+    min-height:0;
+    height:297mm;
+    margin:0;
+    padding:14mm 15mm;
+    box-shadow:none;
+    overflow:hidden;
+    break-after:auto;
+    page-break-after:auto;
+}
  input, textarea { border:0 !important; border-color:transparent !important; background:transparent !important; padding:0 !important; appearance:none; -webkit-appearance:none; }
  input { color:#171717 !important; }
  /* Keep helper text visible while editing, but never print an empty placeholder. */
